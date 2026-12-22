@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>INIZYO | Premium Wedding Rentals & Bridal Services Coimbatore</title>
+    <title>INIZYO | Premium & Affordable Wedding Rentals & Bridal Services Coimbatore</title>
     <link rel="icon" type="image/png"
         href="https://ik.imagekit.io/akhilz/Inizyo/branding/header%20icon.png?updatedAt=1778675102464">
     <link rel="apple-touch-icon"
@@ -18,9 +18,9 @@
     <!-- Open Graph / Social Share Meta -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://inizyo.netlify.app/">
-    <meta property="og:title" content="INIZYO | Premium Wedding Rentals & Bridal Services Coimbatore">
+    <meta property="og:title" content="INIZYO | Premium & Affordable Wedding Rentals & Bridal Services Coimbatore">
     <meta property="og:description"
-        content="Coimbatore's premium destination for luxury wedding attire rentals, exquisite jewelry, and professional bridal services.">
+        content="Coimbatore's premium destination for luxury wedding attire rentals, exquisite jewelry, and professional bridal services for Affordable Price.">
     <meta property="og:image" content="https://ik.imagekit.io/akhilz/Inizyo/ogimg.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1600">
@@ -30,9 +30,9 @@
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://inizyo.netlify.app/">
-    <meta name="twitter:title" content="INIZYO | Premium Wedding Rentals & Bridal Services Coimbatore">
+    <meta name="twitter:title" content="INIZYO | Premium & Affordable Wedding Rentals & Bridal Services Coimbatore">
     <meta name="twitter:description"
-        content="Coimbatore's premium destination for luxury wedding attire rentals, exquisite jewelry, and professional bridal services.">
+        content="Coimbatore's premium destination for luxury wedding attire rentals, exquisite jewelry, and professional bridal services for Affordable Price.">
     <meta name="twitter:image" content="https://ik.imagekit.io/akhilz/Inizyo/ogimg.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -1647,16 +1647,39 @@
             closeModal();
         });
 
+        let activeModalType = null;
+        let closingFromPopstate = false;
+
+        function pushModalHistory(modalType) {
+            if (activeModalType === modalType) return;
+            const nextState = Object.assign({}, history.state || {}, { modal: modalType });
+            history.pushState(nextState, '');
+            activeModalType = modalType;
+        }
+
+        function syncHistoryOnManualClose(modalType) {
+            if (closingFromPopstate) return;
+            if (activeModalType === modalType && history.state && history.state.modal === modalType) {
+                activeModalType = null;
+                history.back();
+            } else if (activeModalType === modalType) {
+                activeModalType = null;
+            }
+        }
+
         function openModal() {
             const modal = document.getElementById('leadModal');
             const content = document.getElementById('leadModalContent');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            pushModalHistory('lead');
             setTimeout(() => content.classList.add('active'), 10);
         }
+
         function closeModal() {
             const modal = document.getElementById('leadModal');
             const content = document.getElementById('leadModalContent');
+            syncHistoryOnManualClose('lead');
             content.classList.remove('active');
             setTimeout(() => {
                 modal.classList.add('hidden');
@@ -1670,18 +1693,58 @@
             modalImg.src = src;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            pushModalHistory('image');
             setTimeout(() => modalImg.classList.add('active'), 10);
         }
 
         function closeImageModal() {
             const modal = document.getElementById('imageModal');
             const modalImg = document.getElementById('modalImage');
+            syncHistoryOnManualClose('image');
             modalImg.classList.remove('active');
             setTimeout(() => {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }, 300);
         }
+
+        window.addEventListener('popstate', () => {
+            const imageModal = document.getElementById('imageModal');
+            const leadModal = document.getElementById('leadModal');
+            const imageOpen = imageModal && !imageModal.classList.contains('hidden');
+            const leadOpen = leadModal && !leadModal.classList.contains('hidden');
+
+            if (!imageOpen && !leadOpen) {
+                activeModalType = null;
+                return;
+            }
+
+            closingFromPopstate = true;
+            activeModalType = null;
+
+            if (imageOpen) {
+                closeImageModal();
+            }
+            if (leadOpen) {
+                closeModal();
+            }
+
+            setTimeout(() => {
+                closingFromPopstate = false;
+            }, 350);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const imageModal = document.getElementById('imageModal');
+            const leadModal = document.getElementById('leadModal');
+
+            if (imageModal && !imageModal.classList.contains('hidden')) {
+                closeImageModal();
+            } else if (leadModal && !leadModal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
 
         // Intersection Observer for scroll animations
         const observerOptions = {
